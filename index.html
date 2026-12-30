@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#101725">
+<meta name="description" content="StockFlow — laboratório de estoque e movimentações transacionais.">
+<title>StockFlow · Controle de estoque</title>
+<link rel="stylesheet" href="style.css">
+<script src="demo.js" defer></script>
+</head>
+<body>
+<div class="shell">
+  <aside class="side">
+    <a href="./" class="brand"><span class="brand-mark"><svg viewBox="0 0 42 42" aria-hidden="true"><path d="M21 5 35 13v16L21 37 7 29V13L21 5Z" stroke="currentColor" stroke-width="2.5" fill="none"/><path d="m7 13 14 8 14-8M21 21v16M14 9l14 8" stroke="currentColor" stroke-width="2" fill="none"/></svg></span><span>StockFlow<small>TRAPREX DIGITAL STUDIO</small></span></a>
+    <div class="demo-label"><span>●</span> MODO DEMONSTRAÇÃO</div>
+    <p class="nav-label">WORKSPACE</p>
+    <nav aria-label="Navegação">
+      <button class="nav active" data-view="dashboard"><span>◈</span> Visão geral</button>
+      <button class="nav" data-view="inventory"><span>▦</span> Produtos</button>
+      <button class="nav" data-view="movements"><span>↔</span> Movimentações</button>
+    </nav>
+    <div class="side-card"><span>AMBIENTE DE ESTUDO</span><p>Dados fictícios e regras de estoque executadas no navegador.</p><a href="https://github.com/traprex/stockflow">Ver repositório ↗</a></div>
+    <button class="reset" id="resetDemo">↻ Restaurar demonstração</button>
+    <div class="side-footer"><span class="side-avatar">SF</span><div><strong>StockFlow Lab</strong><small>Portfólio • v1.0</small></div></div>
+  </aside>
+  <main>
+    <header class="top">
+      <div><small class="eyebrow">GESTÃO OPERACIONAL / ESTOQUE</small><h1 id="pageTitle">Visão geral</h1><p id="pageSubtitle">Acompanhe produtos, saldo disponível e movimentações em tempo real nesta simulação.</p></div>
+      <div class="header-actions"><button id="addProduct" class="button secondary">＋ Novo produto</button><button id="newMovement" class="button primary">↔ Nova movimentação</button></div>
+    </header>
+    <div class="notice"><strong>SIMULAÇÃO</strong><span>Esta interface é independente da API Spring Boot. Os dados são fictícios e persistem somente nesta sessão do navegador.</span></div>
+    <section class="stats" id="stats" aria-label="Indicadores do estoque"></section>
+    <section id="dashboard" class="dashboard">
+      <div class="panel category-panel"><div class="panel-heading"><div><small class="eyebrow">DISTRIBUIÇÃO</small><h2>Unidades por categoria</h2></div><span class="chip">Estoque atual</span></div><div id="categoryChart" class="category-chart"></div></div>
+      <div class="panel alert-panel"><div class="panel-heading"><div><small class="eyebrow">ATENÇÃO</small><h2>Reposição necessária</h2></div><span id="alertBadge" class="chip warning">0 itens</span></div><div id="lowList"></div></div>
+    </section>
+    <section class="panel" id="inventory">
+      <div class="panel-heading"><div><small class="eyebrow">INVENTÁRIO</small><h2>Produtos em estoque</h2></div><div class="filters"><label class="search"><span>⌕</span><input id="search" type="search" placeholder="Buscar produto ou SKU…" aria-label="Buscar produto ou SKU"></label><select id="categoryFilter" aria-label="Categoria"><option value="">Todas as categorias</option></select><select id="stockFilter" aria-label="Situação do estoque"><option value="">Todas as situações</option><option value="low">Estoque baixo</option><option value="empty">Sem estoque</option><option value="healthy">Adequado</option></select></div></div>
+      <div class="table-wrap"><table><thead><tr><th>PRODUTO</th><th>CATEGORIA</th><th>SALDO</th><th>MÍNIMO</th><th>SITUAÇÃO</th><th><span class="sr-only">Ações</span></th></tr></thead><tbody id="products"></tbody></table></div>
+      <div class="table-foot" id="productCount">0 produtos</div>
+    </section>
+    <section class="panel" id="movements"><div class="panel-heading"><div><small class="eyebrow">RASTREABILIDADE</small><h2>Histórico de movimentações</h2></div><select id="movementFilter" aria-label="Filtrar movimentações"><option value="">Entradas e saídas</option><option value="IN">Entradas</option><option value="OUT">Saídas</option></select></div><div class="table-wrap"><table><thead><tr><th>DATA E HORA</th><th>PRODUTO</th><th>OPERAÇÃO</th><th>MOTIVO</th><th>ANTES → DEPOIS</th></tr></thead><tbody id="movementRows"></tbody></table></div><div id="movementCount" class="table-foot"></div></section>
+    <footer>STOCKFLOW • LABORATÓRIO DE SOFTWARE <span>Java 21 · Spring Boot · PostgreSQL</span></footer>
+  </main>
+</div>
+<dialog id="productDialog"><form id="productForm"><div class="dialog-head"><div><small class="eyebrow">CADASTRO</small><h2>Novo produto</h2></div><button class="close" type="button" data-close="productDialog" aria-label="Fechar">×</button></div><label>SKU<input required maxlength="40" id="productSku" placeholder="Ex.: CABO-001"></label><label>Nome do produto<input required maxlength="120" id="productName" placeholder="Ex.: Cabo USB-C"></label><label>Categoria<input required maxlength="80" id="productCategory" placeholder="Ex.: Acessórios"></label><label>Estoque mínimo<input required type="number" min="0" max="10000000" step="1" id="productMinimum" value="5"></label><p class="helper">O produto será cadastrado com saldo zero. Registre depois uma entrada para adicionar unidades.</p><p class="field-error" id="productError" role="alert"></p><div class="dialog-actions"><button type="button" data-close="productDialog" class="button secondary">Cancelar</button><button type="submit" class="button primary">Cadastrar produto</button></div></form></dialog>
+<dialog id="movementDialog"><form id="movementForm"><div class="dialog-head"><div><small class="eyebrow">ESTOQUE</small><h2>Registrar movimentação</h2></div><button class="close" data-close="movementDialog" type="button" aria-label="Fechar">×</button></div><label>Produto<select required id="movementProduct"></select></label><div class="balance-info">Saldo atual: <strong id="currentBalance">0 un.</strong></div><label>Operação<select id="movementOperation"><option value="IN">Entrada (somar)</option><option value="OUT">Saída (subtrair)</option></select></label><label>Quantidade<input required type="number" id="movementQuantity" min="1" max="1000000" step="1" value="1"></label><label>Motivo<textarea required maxlength="200" id="movementReason" rows="2" placeholder="Ex.: Compra, venda ou transferência"></textarea></label><div class="balance-preview"><span>Saldo após movimentação</span><strong id="balancePreview">—</strong></div><p class="field-error" id="movementError" role="alert"></p><div class="dialog-actions"><button type="button" data-close="movementDialog" class="button secondary">Cancelar</button><button type="submit" id="saveMovement" class="button primary">Registrar movimentação</button></div></form></dialog>
+<div id="toast" class="toast" role="status" aria-live="polite"></div>
+</body>
+</html>
